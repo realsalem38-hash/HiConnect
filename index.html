@@ -3,20 +3,307 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ZapZap</title>
-  <link rel="stylesheet" href="style.css">
+  <title>HiConnect</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #111b21;
+      color: #e9edef;
+      height: 100vh;
+      overflow: hidden;
+      max-width: 500px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .screen { display: none; height: 100vh; flex-direction: column; }
+    .screen.active { display: flex; }
+    .hidden { display: none !important; }
+
+    /* ===== AUTH ===== */
+    #auth-screen {
+      background: #111b21;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-container {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+    .logo { font-size: 64px; margin-bottom: 10px; }
+    .auth-container h1 { font-size: 28px; color: #00a884; }
+    .subtitle { color: #8696a0; font-size: 14px; margin-bottom: 10px; }
+
+    .auth-container input {
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid #2a3942;
+      background: #202c33;
+      color: #e9edef;
+      font-size: 15px;
+      outline: none;
+    }
+    .auth-container input:focus { border-color: #00a884; }
+
+    .auth-container button {
+      padding: 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .primary { background: #00a884; color: #fff; }
+    .primary:active { background: #008f6f; }
+    .secondary { background: #2a3942; color: #e9edef; }
+    .secondary:active { background: #3b4a54; }
+
+    .error { color: #f15c6d; font-size: 13px; min-height: 18px; }
+
+    /* ===== HOME ===== */
+    #home-screen { background: #111b21; }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #202c33;
+      border-bottom: 1px solid #000;
+    }
+    .app-header h2 { color: #00a884; font-size: 20px; }
+    .header-actions { display: flex; gap: 8px; }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #e9edef;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { background: rgba(255,255,255,0.1); }
+
+    .search-panel {
+      background: #111b21;
+      padding: 12px 16px;
+      border-bottom: 1px solid #2a3942;
+    }
+    .search-panel input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 24px;
+      border: none;
+      background: #202c33;
+      color: #e9edef;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-results { margin-top: 10px; max-height: 200px; overflow-y: auto; }
+    .search-result {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .search-result:active { background: #202c33; }
+    .search-result-info { flex: 1; }
+    .search-result-name { font-weight: 500; font-size: 14px; }
+    .search-result-action {
+      font-size: 12px;
+      color: #00a884;
+      padding: 6px 12px;
+      border: 1px solid #00a884;
+      border-radius: 16px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .search-result-action.added {
+      color: #8696a0;
+      border-color: #2a3942;
+      cursor: default;
+    }
+
+    .conversations { flex: 1; overflow-y: auto; }
+    .conversation {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #1f2c34;
+      cursor: pointer;
+    }
+    .conversation:active { background: #202c33; }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #00a884;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 20px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .avatar.small { width: 40px; height: 40px; font-size: 16px; }
+
+    .conversation-info { flex: 1; min-width: 0; }
+    .conversation-name { font-weight: 500; font-size: 15px; margin-bottom: 2px; }
+    .conversation-preview {
+      color: #8696a0;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #8696a0;
+      padding: 20px;
+      text-align: center;
+    }
+    .empty-icon { font-size: 64px; margin-bottom: 16px; opacity: 0.5; }
+    .empty-state p { font-size: 15px; margin: 4px 0; }
+    .empty-state .hint { font-size: 13px; opacity: 0.7; }
+
+    .user-footer {
+      background: #202c33;
+      padding: 12px 16px;
+      border-top: 1px solid #000;
+    }
+    .user-info { display: flex; align-items: center; gap: 12px; }
+    .user-info .avatar { width: 40px; height: 40px; font-size: 16px; }
+    .user-info span { font-size: 14px; color: #e9edef; }
+
+    /* ===== CHAT ===== */
+    #chat-screen { background: #0b141a; }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #202c33;
+      border-bottom: 1px solid #000;
+    }
+    .chat-user-info { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .chat-user-info .avatar { width: 40px; height: 40px; font-size: 16px; }
+    .chat-user-info > div > div:first-child { font-weight: 500; font-size: 15px; }
+    .status { font-size: 12px; color: #00a884; }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      line-height: 1.35;
+      word-wrap: break-word;
+    }
+    .message.sent {
+      align-self: flex-end;
+      background: #005c4b;
+      border-bottom-right-radius: 2px;
+    }
+    .message.received {
+      align-self: flex-start;
+      background: #202c33;
+      border-bottom-left-radius: 2px;
+    }
+    .message-time {
+      display: block;
+      font-size: 10px;
+      color: rgba(255,255,255,0.6);
+      text-align: right;
+      margin-top: 2px;
+    }
+
+    .message-form {
+      display: flex;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #202c33;
+      align-items: center;
+    }
+    .message-form input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 24px;
+      border: none;
+      background: #2a3942;
+      color: #e9edef;
+      font-size: 15px;
+      outline: none;
+    }
+    .send-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: #00a884;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .send-btn:active { background: #008f6f; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #2a3942; border-radius: 4px; }
+  </style>
 </head>
 <body>
 
-  <!-- ===== TELA DE LOGIN ===== -->
+  <!-- ===== LOGIN ===== -->
   <div id="auth-screen" class="screen active">
     <div class="auth-container">
       <div class="logo">💬</div>
-      <h1>ZapZap</h1>
+      <h1>HiConnect</h1>
       <p class="subtitle">Converse com seus amigos</p>
 
-      <input type="text" id="username" placeholder="Nome de usuário" autocomplete="username">
-      <input type="password" id="password" placeholder="Senha" autocomplete="current-password">
+      <input type="text" id="username" placeholder="Nome de usuário (ex: joao123)" autocomplete="username" autocapitalize="none">
+      <input type="password" id="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password">
 
       <button id="login-btn" class="primary">Entrar</button>
       <button id="register-btn" class="secondary">Criar Conta</button>
@@ -25,23 +312,21 @@
     </div>
   </div>
 
-  <!-- ===== TELA PRINCIPAL (LISTA DE CONVERSAS) ===== -->
+  <!-- ===== HOME ===== -->
   <div id="home-screen" class="screen">
     <header class="app-header">
-      <h2>ZapZap</h2>
+      <h2>HiConnect</h2>
       <div class="header-actions">
         <button id="search-toggle" class="icon-btn">🔍</button>
         <button id="logout-btn" class="icon-btn">🚪</button>
       </div>
     </header>
 
-    <!-- Busca de usuários -->
     <div id="search-panel" class="search-panel hidden">
-      <input type="text" id="search-input" placeholder="Buscar usuário...">
+      <input type="text" id="search-input" placeholder="Buscar usuário..." autocapitalize="none">
       <div id="search-results" class="search-results"></div>
     </div>
 
-    <!-- Lista de conversas -->
     <div id="conversations" class="conversations"></div>
 
     <div id="no-conversations" class="empty-state">
@@ -50,7 +335,6 @@
       <p class="hint">Toque em 🔍 para buscar amigos</p>
     </div>
 
-    <!-- Info do usuário logado -->
     <footer class="user-footer">
       <div class="user-info">
         <div class="avatar" id="my-avatar">?</div>
@@ -59,7 +343,7 @@
     </footer>
   </div>
 
-  <!-- ===== TELA DE CHAT ===== -->
+  <!-- ===== CHAT ===== -->
   <div id="chat-screen" class="screen">
     <header class="chat-header">
       <button id="back-btn" class="icon-btn">←</button>
