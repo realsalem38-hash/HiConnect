@@ -2,56 +2,84 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Discord Clone</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ZapZap</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Tela de Login -->
-  <div id="auth-screen" class="auth-screen">
-    <div class="auth-box">
-      <h1>💬 Discord Clone</h1>
-      <input type="email" id="email" placeholder="Email">
-      <input type="password" id="password" placeholder="Senha">
-      <button id="login-btn">Entrar</button>
+  <!-- ===== TELA DE LOGIN ===== -->
+  <div id="auth-screen" class="screen active">
+    <div class="auth-container">
+      <div class="logo">💬</div>
+      <h1>ZapZap</h1>
+      <p class="subtitle">Converse com seus amigos</p>
+
+      <input type="text" id="username" placeholder="Nome de usuário" autocomplete="username">
+      <input type="password" id="password" placeholder="Senha" autocomplete="current-password">
+
+      <button id="login-btn" class="primary">Entrar</button>
       <button id="register-btn" class="secondary">Criar Conta</button>
-      <button id="google-btn" class="google">Entrar com Google</button>
-      <p id="auth-error"></p>
+
+      <p id="auth-error" class="error"></p>
     </div>
   </div>
 
-  <!-- App -->
-  <div id="app" class="app hidden">
-    <aside class="sidebar">
-      <div class="server-name">🏠 Meu Servidor</div>
-      <div class="channels">
-        <div class="category">Canais de Texto</div>
-        <div class="channel active" data-channel="geral"># geral</div>
-        <div class="channel" data-channel="random"># random</div>
-        <div class="channel" data-channel="jogos"># jogos</div>
+  <!-- ===== TELA PRINCIPAL (LISTA DE CONVERSAS) ===== -->
+  <div id="home-screen" class="screen">
+    <header class="app-header">
+      <h2>ZapZap</h2>
+      <div class="header-actions">
+        <button id="search-toggle" class="icon-btn">🔍</button>
+        <button id="logout-btn" class="icon-btn">🚪</button>
       </div>
-      <div class="user-panel">
-        <span id="user-name"></span>
-        <button id="logout-btn">Sair</button>
+    </header>
+
+    <!-- Busca de usuários -->
+    <div id="search-panel" class="search-panel hidden">
+      <input type="text" id="search-input" placeholder="Buscar usuário...">
+      <div id="search-results" class="search-results"></div>
+    </div>
+
+    <!-- Lista de conversas -->
+    <div id="conversations" class="conversations"></div>
+
+    <div id="no-conversations" class="empty-state">
+      <div class="empty-icon">💬</div>
+      <p>Nenhuma conversa ainda</p>
+      <p class="hint">Toque em 🔍 para buscar amigos</p>
+    </div>
+
+    <!-- Info do usuário logado -->
+    <footer class="user-footer">
+      <div class="user-info">
+        <div class="avatar" id="my-avatar">?</div>
+        <span id="my-username">...</span>
       </div>
-    </aside>
-
-    <main class="chat">
-      <header class="chat-header">
-        <span id="channel-title"># geral</span>
-      </header>
-
-      <div id="messages" class="messages"></div>
-
-      <form id="message-form" class="message-form">
-        <input type="text" id="message-input" 
-               placeholder="Mensagem em #geral" autocomplete="off">
-        <button type="submit">Enviar</button>
-      </form>
-    </main>
+    </footer>
   </div>
 
-  <!-- Firebase -->
+  <!-- ===== TELA DE CHAT ===== -->
+  <div id="chat-screen" class="screen">
+    <header class="chat-header">
+      <button id="back-btn" class="icon-btn">←</button>
+      <div class="chat-user-info">
+        <div class="avatar" id="chat-avatar">?</div>
+        <div>
+          <div id="chat-username">...</div>
+          <div id="chat-status" class="status">online</div>
+        </div>
+      </div>
+    </header>
+
+    <div id="messages" class="messages"></div>
+
+    <form id="message-form" class="message-form">
+      <input type="text" id="message-input" placeholder="Mensagem" autocomplete="off">
+      <button type="submit" class="send-btn">➤</button>
+    </form>
+  </div>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>
